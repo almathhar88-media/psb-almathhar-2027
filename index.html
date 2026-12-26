@@ -31,10 +31,8 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxk4YixTUIV1Vxu43MWIyrky0UfsA9N4TtmMslg0DUz6EFKtHzQMeCy_xlRo-9raJMAjA/exec";
     const driveImg = (id) => id ? `https://lh3.googleusercontent.com/d/${id}` : "";
     const driveView = (id) => id ? `https://drive.google.com/file/d/${id}/view?usp=sharing` : "#";
-    const formatRupiah = (angka) => {
-      const n = parseInt(String(angka || 0).replace(/[^0-9]/g, ""), 10) || 0;
-      return "Rp " + n.toLocaleString("id-ID");
-    };
+    const toNum = (val) => parseInt(String(val || 0).replace(/[^0-9]/g, ""), 10) || 0;
+    const formatRupiah = (angka) => "Rp " + toNum(angka).toLocaleString("id-ID");
   </script>
 
   <!-- HEADER -->
@@ -42,7 +40,7 @@
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <img id="hdrLogoYayasan" src="https://lh3.googleusercontent.com/d/1bs8NI6GA-CEvvxx86HR39zmpmbtT8hSB" alt="Logo Yayasan" class="w-12 h-12 rounded-full bg-white object-contain p-1">
-        <img id="hdrLogoPonpes" src="https://lh3.googleusercontent.com/d/1bMOkySzPXVtnhePTkfvkZgjpLfYHhoSu" alt="Logo Ponpes" class="w-12 h-12 rounded-full bg-white object-contain p-1">
+        <img id="hdrLogoPonpes" src="https://lh3.googleusercontent.com/d/1bMOKySzPXVtnhePTkfvkZgjpLfYHhoSu" alt="Logo Ponpes" class="w-12 h-12 rounded-full bg-white object-contain p-1">
         <div>
           <h1 class="text-lg md:text-xl font-bold leading-tight">PSB PP. Mafatihul Ulum Al-Mathhar</h1>
           <p class="text-xs text-emerald-200">Sistem Pendaftaran Santri Baru Online</p>
@@ -180,7 +178,6 @@
             </div>
           </div>
 
-          <!-- Form Ayah / Wali -->
           <div class="border border-slate-200 rounded-xl p-4 space-y-3">
             <h3 id="judulAyahWali" class="font-bold text-slate-800 border-b pb-2">Data Bapak</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -195,7 +192,6 @@
             </div>
           </div>
 
-          <!-- Form Ibu (Hanya jika Orang Tua) -->
           <div id="boxIbu" class="border border-slate-200 rounded-xl p-4 space-y-3">
             <h3 class="font-bold text-slate-800 border-b pb-2">Data Ibu</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -251,7 +247,6 @@
             </div>
           </div>
 
-          <!-- Info Rekening -->
           <div class="bg-amber-50 border border-amber-300 rounded-2xl p-5 space-y-2">
             <h3 class="font-bold text-amber-900">Informasi Transfer Uang Pendaftaran</h3>
             <p class="text-sm text-amber-900">
@@ -273,7 +268,6 @@
         </div>
       </form>
 
-      <!-- Notifikasi Sukses -->
       <div id="successBox" class="hidden text-center py-8 space-y-4">
         <div class="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-3xl font-bold">✓</div>
         <h2 class="text-2xl font-bold text-emerald-900">Pendaftaran Berhasil!</h2>
@@ -322,13 +316,27 @@
           </div>
         </div>
 
-        <!-- Info Daftar Ulang jika Lulus -->
-        <div id="boxLulusBiaya" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-sm text-emerald-900">
-          <p class="font-bold">Selamat! Calon santri dinyatakan LULUS.</p>
-          <p class="mt-1">Biaya daftar ulang/keuangan setelah lulus untuk jenjang ini: <strong id="rBiayaLulus" class="text-lg"></strong>.</p>
+        <!-- RINCIAN BIAYA DAFTAR ULANG JIKA LULUS -->
+        <div id="boxLulusBiaya" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-5 space-y-3 text-sm text-emerald-900">
+          <p class="font-bold text-base">🎉 Selamat! Calon santri dinyatakan LULUS.</p>
+          <p>Berikut rincian biaya daftar ulang pondok:</p>
+          <div class="bg-white rounded-xl border border-emerald-200 overflow-hidden">
+            <table class="w-full text-sm">
+              <tbody class="divide-y divide-emerald-100">
+                <tr><td class="px-4 py-2">Infaq Pengembangan</td><td class="px-4 py-2 text-right font-semibold" id="rInfaq">Rp 0</td></tr>
+                <tr><td class="px-4 py-2">I'anah Syahriyyah</td><td class="px-4 py-2 text-right font-semibold" id="rIanah">Rp 0</td></tr>
+                <tr><td class="px-4 py-2">Perlengkapan Pondok</td><td class="px-4 py-2 text-right font-semibold" id="rPerlengkapan">Rp 0</td></tr>
+                <tr><td class="px-4 py-2">Seragam Pondok</td><td class="px-4 py-2 text-right font-semibold" id="rSeragam">Rp 0</td></tr>
+                <tr><td class="px-4 py-2">Kegiatan &amp; Kesehatan</td><td class="px-4 py-2 text-right font-semibold" id="rKegiatan">Rp 0</td></tr>
+                <tr class="bg-emerald-100/70 font-bold text-emerald-950">
+                  <td class="px-4 py-2.5">Total Keseluruhan</td>
+                  <td class="px-4 py-2.5 text-right text-base" id="rTotalLulus">Rp 0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <!-- Tombol Unduh Dokumen -->
         <div id="boxUnduhDokumen" class="hidden flex flex-wrap gap-3 pt-2">
           <button onclick="cetakBukti()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm">Cetak Bukti Pendaftaran (PDF)</button>
           <a id="linkPernyataanSantri" href="#" target="_blank" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-5 py-2.5 rounded-xl text-sm inline-flex items-center">Unduh Surat Pernyataan Santri</a>
@@ -342,14 +350,12 @@
 
     <!-- ================= TAB 3: PANEL ADMIN ================= -->
     <section id="tab-admin" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-8 space-y-6">
-      <!-- Login Admin -->
       <div id="adminLoginBox" class="max-w-sm mx-auto text-center space-y-4 py-8">
         <h2 class="text-xl font-bold text-emerald-900">Login Admin PSB</h2>
         <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
         <button onclick="loginAdmin()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl">Masuk Panel Admin</button>
       </div>
 
-      <!-- Dashboard Admin -->
       <div id="adminPanel" class="hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
           <h2 class="text-lg font-bold text-emerald-900">Dashboard Admin PSB</h2>
@@ -360,7 +366,6 @@
           </div>
         </div>
 
-        <!-- Tabel Pendaftar -->
         <div id="adminViewList" class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
             <thead>
@@ -377,34 +382,49 @@
           </table>
         </div>
 
-        <!-- Pengaturan Nominal & Aset -->
-        <div id="adminViewSettings" class="hidden space-y-4 max-w-2xl">
-          <h3 class="font-bold text-slate-800">Atur Nominal Pendaftaran Awal & Daftar Ulang Setelah Lulus</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="adminViewSettings" class="hidden space-y-5 max-w-2xl">
+          <h3 class="font-bold text-slate-800">1. Biaya Pendaftaran Awal</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="text-xs font-semibold">Biaya Daftar MI/SD (Rp)</label>
+              <label class="text-xs font-semibold">MI/SD (Rp)</label>
               <input type="number" id="cfg_biaya_daftar_mi" class="w-full border rounded-xl px-3 py-2 text-sm">
             </div>
             <div>
-              <label class="text-xs font-semibold">Biaya Lulus/Daftar Ulang MI/SD (Rp)</label>
-              <input type="number" id="cfg_biaya_lulus_mi" class="w-full border rounded-xl px-3 py-2 text-sm">
-            </div>
-            <div>
-              <label class="text-xs font-semibold">Biaya Daftar MTs/SMP (Rp)</label>
+              <label class="text-xs font-semibold">MTs/SMP (Rp)</label>
               <input type="number" id="cfg_biaya_daftar_mts" class="w-full border rounded-xl px-3 py-2 text-sm">
             </div>
             <div>
-              <label class="text-xs font-semibold">Biaya Lulus/Daftar Ulang MTs/SMP (Rp)</label>
-              <input type="number" id="cfg_biaya_lulus_mts" class="w-full border rounded-xl px-3 py-2 text-sm">
-            </div>
-            <div>
-              <label class="text-xs font-semibold">Biaya Daftar MA/SMA (Rp)</label>
+              <label class="text-xs font-semibold">MA/SMA (Rp)</label>
               <input type="number" id="cfg_biaya_daftar_ma" class="w-full border rounded-xl px-3 py-2 text-sm">
             </div>
+          </div>
+
+          <h3 class="font-bold text-slate-800 pt-2 border-t">2. Rincian Biaya Daftar Ulang (Muncul Setelah Lulus)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="text-xs font-semibold">Biaya Lulus/Daftar Ulang MA/SMA (Rp)</label>
-              <input type="number" id="cfg_biaya_lulus_ma" class="w-full border rounded-xl px-3 py-2 text-sm">
+              <label class="text-xs font-semibold">Infaq Pengembangan (Rp)</label>
+              <input type="number" id="cfg_biaya_infaq_pengembangan" class="w-full border rounded-xl px-3 py-2 text-sm">
             </div>
+            <div>
+              <label class="text-xs font-semibold">I'anah Syahriyyah (Rp)</label>
+              <input type="number" id="cfg_biaya_ianah_syahriyyah" class="w-full border rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="text-xs font-semibold">Perlengkapan Pondok (Rp)</label>
+              <input type="number" id="cfg_biaya_perlengkapan" class="w-full border rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="text-xs font-semibold">Seragam Pondok (Rp)</label>
+              <input type="number" id="cfg_biaya_seragam" class="w-full border rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="text-xs font-semibold">Kegiatan &amp; Kesehatan (Rp)</label>
+              <input type="number" id="cfg_biaya_kegiatan_kesehatan" class="w-full border rounded-xl px-3 py-2 text-sm">
+            </div>
+          </div>
+
+          <h3 class="font-bold text-slate-800 pt-2 border-t">3. Rekening Pembayaran</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="text-xs font-semibold">Nama Bank</label>
               <input type="text" id="cfg_bank_nama" class="w-full border rounded-xl px-3 py-2 text-sm">
@@ -418,7 +438,8 @@
               <input type="text" id="cfg_bank_an" class="w-full border rounded-xl px-3 py-2 text-sm">
             </div>
           </div>
-          <button onclick="saveAdminSettings()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm">Simpan Pengaturan</button>
+
+          <button onclick="saveAdminSettings()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm">Simpan Semua Pengaturan</button>
         </div>
       </div>
     </section>
@@ -441,6 +462,25 @@
         <tr><td class="py-1">Status Pembayaran</td><td>: <strong id="pStatusBayar"></strong></td></tr>
         <tr><td class="py-1">Status Kelulusan</td><td>: <strong id="pStatusLulus"></strong></td></tr>
       </table>
+
+      <!-- Tabel Rincian Biaya di PDF (Hanya muncul jika Lulus) -->
+      <div id="printBiayaBox" class="hidden mt-4 border-t pt-4">
+        <h3 class="font-bold text-sm mb-2">Rincian Biaya Daftar Ulang (Setelah Lulus):</h3>
+        <table class="w-full text-sm border-collapse border">
+          <tbody>
+            <tr><td class="border px-3 py-1">Infaq Pengembangan</td><td class="border px-3 py-1 text-right" id="pInfaq">Rp 0</td></tr>
+            <tr><td class="border px-3 py-1">I'anah Syahriyyah</td><td class="border px-3 py-1 text-right" id="pIanah">Rp 0</td></tr>
+            <tr><td class="border px-3 py-1">Perlengkapan Pondok</td><td class="border px-3 py-1 text-right" id="pPerlengkapan">Rp 0</td></tr>
+            <tr><td class="border px-3 py-1">Seragam Pondok</td><td class="border px-3 py-1 text-right" id="pSeragam">Rp 0</td></tr>
+            <tr><td class="border px-3 py-1">Kegiatan &amp; Kesehatan</td><td class="border px-3 py-1 text-right" id="pKegiatan">Rp 0</td></tr>
+            <tr class="font-bold bg-slate-100">
+              <td class="border px-3 py-1.5">Total Keseluruhan</td>
+              <td class="border px-3 py-1.5 text-right" id="pTotalLulus">Rp 0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <p class="text-xs mt-6 italic">Catatan: Harap cetak bukti pendaftaran ini beserta Surat Pernyataan Santri & Wali Santri yang sudah ditandatangani di atas materai saat melakukan daftar ulang di pondok.</p>
     </div>
   </div>
@@ -456,7 +496,13 @@
     let adminPin = "";
     let lastCheckedData = null;
 
-    // Load pengaturan saat halaman dibuka
+    const SETTING_KEYS = [
+      "biaya_daftar_mi", "biaya_daftar_mts", "biaya_daftar_ma",
+      "biaya_infaq_pengembangan", "biaya_ianah_syahriyyah", "biaya_perlengkapan",
+      "biaya_seragam", "biaya_kegiatan_kesehatan",
+      "bank_nama", "bank_rek", "bank_an"
+    ];
+
     window.addEventListener("DOMContentLoaded", async () => {
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getSettings`);
@@ -613,7 +659,16 @@
       }
     }
 
-    // ===== CEK STATUS =====
+    function getRincianBiaya(s) {
+      const infaq = toNum(s.biaya_infaq_pengembangan);
+      const ianah = toNum(s.biaya_ianah_syahriyyah);
+      const perlengkapan = toNum(s.biaya_perlengkapan);
+      const seragam = toNum(s.biaya_seragam);
+      const kegiatan = toNum(s.biaya_kegiatan_kesehatan);
+      const total = infaq + ianah + perlengkapan + seragam + kegiatan;
+      return { infaq, ianah, perlengkapan, seragam, kegiatan, total };
+    }
+
     async function cekStatus() {
       const q = document.getElementById("cekQuery").value.trim();
       if (!q) return alert("Masukkan Nomor Pendaftaran atau NIK Santri.");
@@ -630,6 +685,7 @@
         }
         const d = json.data;
         const s = json.settings || appSettings;
+        appSettings = s;
         lastCheckedData = d;
 
         document.getElementById("cekResult").classList.remove("hidden");
@@ -655,17 +711,21 @@
           cat.textContent = "Catatan Admin: " + d.CATATAN_ADMIN;
         } else cat.classList.add("hidden");
 
-        // Biaya Lulus
+        // Rincian Biaya Daftar Ulang (muncul otomatis jika Lulus)
         const boxLulus = document.getElementById("boxLulusBiaya");
         if (d.STATUS_LULUS === "Lulus") {
           boxLulus.classList.remove("hidden");
-          let b = s.biaya_lulus_mi;
-          if (d.JENJANG === "MTs/SMP") b = s.biaya_lulus_mts;
-          if (d.JENJANG === "MA/SMA") b = s.biaya_lulus_ma;
-          document.getElementById("rBiayaLulus").textContent = formatRupiah(b);
-        } else boxLulus.classList.add("hidden");
+          const b = getRincianBiaya(s);
+          document.getElementById("rInfaq").textContent = formatRupiah(b.infaq);
+          document.getElementById("rIanah").textContent = formatRupiah(b.ianah);
+          document.getElementById("rPerlengkapan").textContent = formatRupiah(b.perlengkapan);
+          document.getElementById("rSeragam").textContent = formatRupiah(b.seragam);
+          document.getElementById("rKegiatan").textContent = formatRupiah(b.kegiatan);
+          document.getElementById("rTotalLulus").textContent = formatRupiah(b.total);
+        } else {
+          boxLulus.classList.add("hidden");
+        }
 
-        // Tombol Unduh
         const verified = d.STATUS_BAYAR === "Terverifikasi";
         document.getElementById("boxUnduhDokumen").classList.toggle("hidden", !verified);
         document.getElementById("boxBelumVerif").classList.toggle("hidden", verified);
@@ -693,12 +753,26 @@
       document.getElementById("pOrtu").textContent = d.NAMA_AYAH_WALI;
       document.getElementById("pStatusBayar").textContent = d.STATUS_BAYAR;
       document.getElementById("pStatusLulus").textContent = d.STATUS_LULUS;
+
+      const printBiaya = document.getElementById("printBiayaBox");
+      if (d.STATUS_LULUS === "Lulus") {
+        printBiaya.classList.remove("hidden");
+        const b = getRincianBiaya(appSettings);
+        document.getElementById("pInfaq").textContent = formatRupiah(b.infaq);
+        document.getElementById("pIanah").textContent = formatRupiah(b.ianah);
+        document.getElementById("pPerlengkapan").textContent = formatRupiah(b.perlengkapan);
+        document.getElementById("pSeragam").textContent = formatRupiah(b.seragam);
+        document.getElementById("pKegiatan").textContent = formatRupiah(b.kegiatan);
+        document.getElementById("pTotalLulus").textContent = formatRupiah(b.total);
+      } else {
+        printBiaya.classList.add("hidden");
+      }
+
       document.getElementById("printArea").classList.remove("hidden");
       window.print();
       document.getElementById("printArea").classList.add("hidden");
     }
 
-    // ===== ADMIN =====
     async function loginAdmin() {
       const pin = document.getElementById("adminPinInput").value.trim();
       if (!pin) return alert("Masukkan PIN Admin.");
@@ -783,7 +857,7 @@
     }
 
     function fillAdminSettings(s) {
-      ["biaya_daftar_mi","biaya_lulus_mi","biaya_daftar_mts","biaya_lulus_mts","biaya_daftar_ma","biaya_lulus_ma","bank_nama","bank_rek","bank_an"].forEach(k => {
+      SETTING_KEYS.forEach(k => {
         const el = document.getElementById(`cfg_${k}`);
         if (el && s[k] !== undefined) el.value = s[k];
       });
@@ -791,8 +865,9 @@
 
     async function saveAdminSettings() {
       const settings = {};
-      ["biaya_daftar_mi","biaya_lulus_mi","biaya_daftar_mts","biaya_lulus_mts","biaya_daftar_ma","biaya_lulus_ma","bank_nama","bank_rek","bank_an"].forEach(k => {
-        settings[k] = document.getElementById(`cfg_${k}`).value;
+      SETTING_KEYS.forEach(k => {
+        const el = document.getElementById(`cfg_${k}`);
+        if (el) settings[k] = el.value;
       });
       try {
         const res = await fetch(SCRIPT_URL, {
